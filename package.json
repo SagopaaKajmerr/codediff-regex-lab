@@ -1,0 +1,12 @@
+{
+  "name": "codediff-regex-lab",
+  "version": "1.0.0",
+  "description": "Browser-based LCS Diff Checker and Live Regex Pattern Lab with capture group inspection.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": ["diff", "lcs", "regex", "developer-tools", "vanilla-js", "portfolio"],
+  "license": "MIT"
+}

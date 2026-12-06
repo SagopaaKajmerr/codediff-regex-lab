@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeDiff & Regex Lab — Developer Workbench</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+  <header class="h-14 border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/80 backdrop-blur px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center text-white font-mono font-bold text-xs">{/}</div>
+      <span class="font-bold text-sm tracking-tight">CodeDiff <span class="text-violet-500 font-medium">&amp; Regex Lab</span></span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="tabDiff" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Diff Checker</button>
+      <button id="tabRegex" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">Regex Tester</button>
+      <button id="themeBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-medium">Light Mode</button>
+    </div>
+  </header>
+
+  <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+    <!-- Diff Checker Panel -->
+    <section id="diffPanel" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="diffStats" class="flex items-center gap-2 text-xs"></div>
+        <div class="flex gap-2">
+          <button id="swapBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Swap Sides</button>
+          <button id="sampleDiffBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Reset Sample</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="leftInput" class="text-xs font-semibold text-slate-500">Original (Left)</label>
+          <textarea id="leftInput" rows="8" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 p-3 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div class="space-y-1.5">
+          <label for="rightInput" class="text-xs font-semibold text-slate-500">Modified (Right)</label>
+          <textarea id="rightInput" rows="8" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 p-3 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden">
+        <div class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500">Line-by-Line LCS Diff Output</div>
+        <div id="diffOutput" class="py-2 overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- Regex Tester Panel -->
+    <section id="regexPanel" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center gap-2" id="presetBar"></div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="flex flex-1 items-center rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 px-3">
+          <span class="text-slate-400 font-mono text-sm mr-1">/</span>
+          <input id="regexPattern" type="text" placeholder="Enter regex pattern..." class="flex-1 bg-transparent py-2.5 text-xs sm:text-sm font-mono focus:outline-none min-w-0" />
+          <span class="text-slate-400 font-mono text-sm ml-1">/</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-flag="g" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-indigo-600 text-white">g</button>
+          <button type="button" data-flag="i" class="px-2.5 py-1 rounded text-xs font-mono bg-slate-200 dark:bg-slate-800 text-slate-500">i</button>
+          <button type="button" data-flag="m" class="px-2.5 py-1 rounded text-xs font-mono bg-slate-200 dark:bg-slate-800 text-slate-500">m</button>
+          <span id="regexStatus" class="text-xs px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-500 font-medium">0 matches</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="regexInputText" class="text-xs font-semibold text-slate-500">Test String</label>
+          <textarea id="regexInputText" rows="6" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 p-3 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-slate-500">Live Match Highlights</div>
+          <div id="regexHighlighted" class="w-full min-h-[144px] rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 p-3 text-xs font-mono whitespace-pre-wrap break-words"></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden">
+        <div class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500">Capture Groups &amp; Match Inspector</div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-[11px] text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2 px-3">#</th>
+                <th class="py-2 px-3">Full Match</th>
+                <th class="py-2 px-3">Range</th>
+                <th class="py-2 px-3">Capture Groups</th>
+              </tr>
+            </thead>
+            <tbody id="regexGroupsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="src/js/app.js"></script>
+</body>
+</html>
